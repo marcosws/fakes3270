@@ -133,7 +133,7 @@ on PF3 disconnect
 ### Cenário embutido
 
 `LOGIN` (`TESTE`/`1234`) → `MENU` (1 saldo, 2 cadastro, 3 relatório **lento**, 4 validação,
-5 tabela, 6 extrato, 7 transferência, 8 sair, 9 campos repetidos) → `SALDO`,
+5 tabela, 6 extrato, 7 transferência, 8 campos repetidos, 9 teste de teclas/cursor, 10 sair) → `SALDO`,
 `CADASTRO` → `CADASTRO_OK`, `RELATORIO`. `PF3` volta. A tela `CADASTRO` traz textos preparados para os
 métodos de leitura: `getTextByField("Status:", 5)` → `ATIVO`, `getTextByField("Situacao:", 2)` → `OK`,
 `getTextBeforeField("Situacao:", 8)` → `REF-0001`, `getTextBottonField("Codigo", 6, 1)` → `000123`,
@@ -141,6 +141,10 @@ métodos de leitura: `getTextByField("Status:", 5)` → `ATIVO`, `getTextByField
 
 A tela `REPETIDOS` possui três rótulos `Nome:` e campos distintos. Ela permite validar clientes que
 localizam cada ocorrência e enviam o texto na posição de cursor correspondente.
+
+A tela `NAVEGACAO` possui uma grade de campos alinhados em linhas e colunas (`L1C1`..`L3C2`) e um par
+adjacente (`Par:`), permitindo validar `Up()`, `Down()`, `Left()`, `Right()`, `Tab()`, `BackTab()`,
+`Home()` e `Newline()` (que avança para o primeiro campo de entrada da próxima linha).
 
 ## Asserts nos testes
 

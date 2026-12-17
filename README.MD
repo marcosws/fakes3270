@@ -54,7 +54,9 @@ Quit
 
 O cenário padrão aceita `TESTE`/`1234` e disponibiliza consultas, cadastro,
 relatório com atraso, validação de campos, tabela de clientes, extrato e
-transferência, além de uma tela com campos de entrada com o mesmo rótulo.
+transferência, além de telas para campos de entrada com o mesmo rótulo e
+para testes de navegação de cursor (`Up`, `Down`, `Left`, `Right`, `Tab`,
+`BackTab`, `Home` e `Newline`).
 
 ## Cenários personalizados
 
