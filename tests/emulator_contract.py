@@ -313,8 +313,8 @@ def run(binary):
           has(s, "Descricao: TESTE DE CONTRATO"))
     s.send("PF(3)")
 
-    select_menu(s, "9")
-    check("menu 9 -> CAMPOS REPETIDOS", has(s, "VALIDACAO DE NOMES REPETIDOS"))
+    select_menu(s, "8")
+    check("menu 8 -> CAMPOS REPETIDOS", has(s, "VALIDACAO DE NOMES REPETIDOS"))
     positions = get_positions_field(ascii_screen(s).replace("data:", ""), "Nome:")
     check("CAMPOS REPETIDOS exibe tres rotulos Nome:", len(positions) == 3, repr(positions))
     for position, value in zip(positions, ("ANA", "BIA", "CARLA")):
@@ -323,6 +323,60 @@ def run(binary):
     check("CAMPOS REPETIDOS preserva cada ocorrencia",
           has(s, "Nome principal: ANA") and has(s, "Nome social: BIA") and
           has(s, "Nome responsavel: CARLA"))
+    s.send("PF(3)")
+
+    def cursor_pos(sess):
+        st = sess.send("Query(ConnectionState)").split("\n")[1].split()
+        return int(st[8]), int(st[9])
+
+    select_menu(s, "9")
+    check("menu 9 -> NAVEGACAO", has(s, "NAVEGACAO: UP/DOWN/LEFT/RIGHT/TAB/HOME/NL"))
+    check("NAVEGACAO cursor inicial em L1C1 (3,15)", cursor_pos(s) == (3, 15), repr(cursor_pos(s)))
+    s.send('String("A1")')
+    s.send("Tab()")
+    check("Tab() vai para L1C2 (3,37)", cursor_pos(s) == (3, 37), repr(cursor_pos(s)))
+    s.send('String("B1")')
+    s.send("BackTab()")
+    check("BackTab() volta para L1C1 (3,15)", cursor_pos(s) == (3, 15), repr(cursor_pos(s)))
+    s.send("Tab()")
+    s.send("Newline()")
+    check("Newline() em L1C2 pula para L2C1 (4,15)", cursor_pos(s) == (4, 15), repr(cursor_pos(s)))
+    s.send('String("A2")')
+    s.send("Down()")
+    check("Down() desce para L3C1 (5,17)", cursor_pos(s) == (5, 17), repr(cursor_pos(s)))
+    s.send("Left()")
+    s.send("Left()")
+    check("Left() recua para inicio de L3C1 (5,15)", cursor_pos(s) == (5, 15), repr(cursor_pos(s)))
+    s.send('String("A3")')
+    s.send("Up()")
+    check("Up() sobe para L2C1 (4,17)", cursor_pos(s) == (4, 17), repr(cursor_pos(s)))
+    s.send("Right()")
+    check("Right() avanca 1 coluna (4,18)", cursor_pos(s) == (4, 18), repr(cursor_pos(s)))
+    s.send('String("X")')
+    s.send("Tab()")
+    s.send('String("B2")')
+    s.send("Down()")
+    s.send("Left()")
+    s.send("Left()")
+    s.send('String("B3")')
+    s.send("Newline()")
+    check("Newline() em L3C2 vai para Par esq (7,14)", cursor_pos(s) == (7, 14), repr(cursor_pos(s)))
+    s.send('String("E")')
+    for _ in range(5):
+        s.send("Right()")
+    check("Right() atravessa atributo para Par dir (7,20)", cursor_pos(s) == (7, 20), repr(cursor_pos(s)))
+    s.send('String("D")')
+    s.send("Newline()")
+    check("Newline() no ultimo campo volta para L1C1 (3,15)", cursor_pos(s) == (3, 15), repr(cursor_pos(s)))
+    s.send("MoveCursor(0,0)")
+    s.send("Home()")
+    check("Home() volta ao primeiro campo L1C1 (3,15)", cursor_pos(s) == (3, 15), repr(cursor_pos(s)))
+    s.send("Enter")
+    check("NAVEGACAO preserva dados capturados",
+          has(s, "L1C1: A1") and has(s, "L1C2: B1") and
+          has(s, "L2C1: A2 X") and has(s, "L2C2: B2") and
+          has(s, "L3C1: A3") and has(s, "L3C2: B3") and
+          has(s, "Par: E / D"))
     s.send("PF(3)")
 
     select_menu(s, "5")
@@ -346,8 +400,8 @@ def run(binary):
     s.send("PF(3)")
 
     # ---- encerrar ----
-    select_menu(s, "8")
-    check("opcao 8 desconecta", "not-connected" in s.send("Query(ConnectionState)"))
+    select_menu(s, "10")
+    check("opcao 10 desconecta", "not-connected" in s.send("Query(ConnectionState)"))
     check("Wait(Disconnect) desconectado -> ok", not s.fails("Wait(Disconnect)"))
     check("Ascii apos desconectar -> error", s.fails("Ascii()"))
     s.send("connect(outro:23)")

@@ -137,10 +137,11 @@ static const char *default_scenario[] = {
     "text 9 10 \"5 - TABELA CLIENTES\"",
     "text 10 10 \"6 - EXTRATO\"",
     "text 11 10 \"7 - TRANSFERENCIA\"",
-    "text 12 10 \"8 - SAIR\"",
-    "text 13 10 \"9 - CAMPOS COM NOMES REPETIDOS\"",
-    "text 14 10 \"Opcao ==>\"",
-    "field 14 20 1 name=opt",
+    "text 12 10 \"8 - CAMPOS COM NOMES REPETIDOS\"",
+    "text 13 10 \"9 - TESTE TECLAS (UP/DOWN/LEFT/RIGHT)\"",
+    "text 14 10 \"10 - SAIR\"",
+    "text 15 10 \"Opcao ==>\"",
+    "field 15 20 2 name=opt",
     "text 23 2 \"ENTER=CONFIRMA  PF3=LOGIN\"",
     "on ENTER opt=1 goto SALDO",
     "on ENTER opt=2 goto CADASTRO",
@@ -149,10 +150,52 @@ static const char *default_scenario[] = {
     "on ENTER opt=5 goto TABELA",
     "on ENTER opt=6 goto EXTRATO",
     "on ENTER opt=7 goto TRANSFERENCIA",
-    "on ENTER opt=8 disconnect",
-    "on ENTER opt=9 goto REPETIDOS",
+    "on ENTER opt=8 goto REPETIDOS",
+    "on ENTER opt=9 goto NAVEGACAO",
+    "on ENTER opt=10 disconnect",
     "on ENTER goto MENU message \"OPCAO INVALIDA\"",
     "on PF3 goto LOGIN",
+
+    /* ============================================================
+     * NAVEGACAO - grade de campos para testar Up, Down, Left,
+     * Right, Tab, BackTab, Home e Newline.
+     * ============================================================ */
+    "screen NAVEGACAO",
+    "text 1 1 \"FAKE3270 - TESTE DE TECLAS E CURSOR\"",
+    "text 2 16 \"NAVEGACAO: UP/DOWN/LEFT/RIGHT/TAB/HOME/NL\"",
+    "text 4 10 \"L1C1:\"",
+    "field 4 16 8 name=l1c1",
+    "text 4 32 \"L1C2:\"",
+    "field 4 38 8 name=l1c2",
+    "text 5 10 \"L2C1:\"",
+    "field 5 16 8 name=l2c1",
+    "text 5 32 \"L2C2:\"",
+    "field 5 38 8 name=l2c2",
+    "text 6 10 \"L3C1:\"",
+    "field 6 16 8 name=l3c1",
+    "text 6 32 \"L3C2:\"",
+    "field 6 38 8 name=l3c2",
+    "text 8 10 \"Par:\"",
+    "field 8 15 5 name=esq",
+    "field 8 21 5 name=dir",
+    "text 10 10 \"Teclas: Up Down Left Right Tab BackTab Home Newline\"",
+    "text 23 2 \"ENTER=CONFIRMA  PF3=MENU\"",
+    "on ENTER goto NAVEGACAO_OK",
+    "on PF3 goto MENU",
+
+    "screen NAVEGACAO_OK",
+    "text 1 1 \"FAKE3270 - NAVEGACAO OK\"",
+    "text 2 25 \"DADOS CAPTURADOS\"",
+    "text 4 10 \"L1C1: ${l1c1}\"",
+    "text 4 32 \"L1C2: ${l1c2}\"",
+    "text 5 10 \"L2C1: ${l2c1}\"",
+    "text 5 32 \"L2C2: ${l2c2}\"",
+    "text 6 10 \"L3C1: ${l3c1}\"",
+    "text 6 32 \"L3C2: ${l3c2}\"",
+    "text 8 10 \"Par: ${esq} / ${dir}\"",
+    "text 23 2 \"PF3=MENU  ENTER=MENU\"",
+    "on PF3 goto MENU",
+    "on ENTER goto MENU",
 
     /* ============================================================
      * REPETIDOS - rotulos iguais em campos de entrada distintos.
@@ -688,6 +731,30 @@ static void do_tab(int back) {
     goto_field(next);
 }
 
+static void do_newline(void) {
+    if (!cur || cur->nfields == 0) {
+        crow = (crow + 1) % ROWS;
+        ccol = 0;
+        return;
+    }
+    int next = -1, first = 0;
+    for (int i = 0; i < cur->nfields; i++) {
+        Field *f = &cur->fields[i];
+        Field *ff = &cur->fields[first];
+        if (f->row < ff->row || (f->row == ff->row && f->col < ff->col))
+            first = i;
+        if (f->row > crow) {
+            if (next < 0) next = i;
+            else {
+                Field *fn = &cur->fields[next];
+                if (f->row < fn->row || (f->row == fn->row && f->col < fn->col))
+                    next = i;
+            }
+        }
+    }
+    goto_field(next >= 0 ? next : first);
+}
+
 static void move_cursor(int dr, int dc) {
     int r = crow + dr, c = ccol + dc;
     if (c < 0) { c = COLS - 1; r--; }
@@ -1065,7 +1132,8 @@ static int handle_command(char *line) {
         snprintf(key, sizeof key, "%s%d", pf ? "PF" : "PA", n);
         return press_aid(key);
     }
-    if (!strcasecmp(name, "Tab") || !strcasecmp(name, "Newline")) { do_tab(0); return 1; }
+    if (!strcasecmp(name, "Tab")) { do_tab(0); return 1; }
+    if (!strcasecmp(name, "Newline")) { do_newline(); return 1; }
     if (!strcasecmp(name, "BackTab")) { do_tab(1); return 1; }
     if (!strcasecmp(name, "Home")) {
         if (cur->nfields) goto_field(0); else { crow = 0; ccol = 0; }
